@@ -38,13 +38,13 @@ void run_benchmark_set(const char *cmd, const char *out_csv_path, const char *la
         char line[256];
         int instr_idx = 0;
 
-        while (fgets(line, sizeof(line), fp) != NULL) {
+        while (fgets(line, sizeof(line), fp) != NULL && instr_idx < NUM_INSTRUCTIONS) {
             char insn[32];
             double slow, fast;
 
-            if (sscanf(line, "%[^,],%lf,%lf", insn, &slow, &fast) == 3) {
+            if (sscanf(line, "%31[^,],%lf,%lf", insn, &slow, &fast) == 3) {
                 if (run == 0) {
-                    strncpy(stats[instr_idx].name, insn, sizeof(stats[instr_idx].name)-1);
+                    snprintf(stats[instr_idx].name, sizeof(stats[instr_idx].name), "%s", insn);
                 }
 
                 stats[instr_idx].slow_paths[run] = slow;
