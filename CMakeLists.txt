@@ -84,6 +84,14 @@ set_target_properties(syscall_tracker PROPERTIES PREFIX "")
 
 if (BUILD_TESTS)
 
+    enable_language(CXX)
+    find_package(Threads REQUIRED)
+
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -pipe -Wall")
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -DDEBUG")
+    endif()
+
     enable_testing()
 
     # you should add test names here; CMake expects test source files to be
@@ -96,6 +104,7 @@ if (BUILD_TESTS)
             openat
             read
             statx
+            thread
             write
     )
 
@@ -108,6 +117,10 @@ if (BUILD_TESTS)
 
         if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/${TEST_EXE}.c")
             add_executable(${TEST_EXE} test/${TEST_EXE}.c)
+        elseif (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/${TEST_EXE}.cpp")
+            add_executable(${TEST_EXE} test/${TEST_EXE}.cpp)
+            target_compile_features(${TEST_EXE} PRIVATE cxx_std_17)
+            target_link_libraries(${TEST_EXE} PRIVATE Threads::Threads)
         endif ()
 
         if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/${HOOK_LIB}.c")
